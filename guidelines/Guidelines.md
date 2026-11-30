@@ -1,53 +1,41 @@
-# IoT 조명 웹앱 기본 프레임
+# in-sense Product Guidelines
 
-센서값에 반응하는 조명 제품의 웹, 스마트폰 화면이다. 검은 바탕 정가운데에 센서값과 연동된 불상이 떠 있다. 데이터 흐름: 센서 → ESP32 → Supabase → 이 웹앱.
-이 문서 하나에 모든 규칙이 있다. 아래 Setup, Tokens, styles, 컴포넌트 섹션을 모두 따른다.
+## 01. Product
 
-## 반드시 지킬 시각 규칙
+in-sense is an editorial meditation experience for incense rituals: move from sensory experience toward inner awareness. The site includes Home, Add Incense, Mood, Select Incense, Meditation, and History. Completion is a state within Meditation.
 
-1. **텍스트는 페이지 바탕(`--surface`) 위에 바로 놓는다.** 배경색 있는 사각 박스 위에 글자를 올리는 건 버튼만 허용. 카드 UI를 만들지 않는다.
-2. **사각 프레임에 테두리 금지.** border, outline 장식, ring 클래스 모두. (키보드 포커스 링만 예외)
-3. **사각 프레임에 라운드 금지.** 버튼, 토글, 입력창 포함 모든 사각 요소 `border-radius: 0` (rounded-* 클래스 금지). 원형 요소(LED 원, 상태 점)만 원.
-4. **무의미한 소제목 금지.** 내용이 이미 말하는 것을 반복하는 섹션 제목("조명 상태", "컨트롤", "실시간 센서값", "제품 소개" 같은), 제목 위 작은 장식 라벨을 달지 않는다. 무엇을 조작하는지 알려주는 컨트롤 이름("센서", "LED 전원")만 쓴다. 섹션 이름은 `aria-label`로.
-5. **중점(·) 금지.** 나열은 쉼표나 줄바꿈으로.
-6. **자간, 행간은 폰트 기본값.** `letter-spacing`, `line-height`를 지정하지 않는다 (tracking-*, leading-* 클래스 금지). 대문자 라벨(uppercase) 금지.
-7. 색, 크기, 간격은 Tokens의 CSS 변수만. Tailwind 기본 팔레트나 임의 hex 금지.
-8. 구분은 여백으로. 구분선, 그림자, 그라데이션, 이모지 금지. `--line`은 차트 그리드에만.
+The existing Buddha image, levitation and halo response, sensor parsing and normalization, Supabase connection, table names, environment variables, and GitHub Pages base path are protected integration surfaces. Keep the existing meditation experience intact when extending it.
 
-## 반드시 지킬 동작 규칙
+## 02. Design Tokens
 
-1. 상태(연결됨, 오류, 켜짐, 꺼짐)는 항상 **글자로** 표시한다. 색만으로 구분 금지.
-2. 버튼, 토글 터치 영역 최소 44px. 스마트폰(375px)에서 가로 스크롤 금지.
-3. 화면은 상태 3개(`status`, `power`, `readings`)에서만 그린다.
-4. Supabase 키는 anon(publishable) 키만. service_role 키는 코드에 넣지 않는다.
-5. 바탕은 검은색 한 테마. 텍스트 대비 4.5:1 이상.
+Use the shared CSS custom properties in `src/index.css`. Core art-direction colors are Primary Dark `--primary-dark`, Secondary Dark `--secondary-dark`, Warm Ivory `--warm-ivory`, Earth `--earth`, Olive `--meadow-sage`, and Ochre `--honeyed`.
 
-## 제품 슬롯 (학생이 채우는 칸)
+Use Inter for neutral Latin display and UI, Noto Serif KR Light for selected Korean display, Noto Sans KR for Korean UI, and IBM Plex Mono for indices and timers. Use regular and light weights, left alignment, varied scale, hairline rules, and mostly square controls. Do not scatter repeated color literals across components.
 
-제품 이름, 컨셉, 설명은 `src/product.ts`의 `PRODUCT` 객체 한 곳에서만 정의하고 화면은 거기서 읽는다. 비어 있으면 `[제품 이름]` 같은 자리표시를 `--ink-muted`로 보여준다.
+## 03. Visual Rules
 
-| 슬롯 | 위치 |
-| --- | --- |
-| 제품 이름 | `PRODUCT.name` |
-| 제품 컨셉 (한 줄) | `PRODUCT.concept` |
-| 제품 설명 (2~3문장) | `PRODUCT.description` |
-| 메인 컬러 | globals.css의 `--brand`, `--on-brand`. 기본값 블루 |
-| 폰트 | globals.css의 `--font-sans`(메인, 기본값 Pretendard), `--font-display`(서브, 기본값 Rising CHAI). 서브는 제품 이름과 센서값 숫자에만 |
+- Lead with locally bundled, full-bleed photographs of smoke, hands and ceramics, architecture, and forest light. Use Vite's `BASE_URL` for public assets so both Figma Make Preview and `/designproto1/` work.
+- Favor asymmetrical editorial composition, large image fields, quiet captions, hairline dividers, and direct typography over dashboards or uniform card grids.
+- Keep each page's mood distinct while sharing the same token and type system.
+- Reference photographs supplied by the user may be used directly when the actual files are available in the workspace; otherwise select and bundle comparable photographs. Do not rely on unverified remote image URLs.
+- Current bundled editorial photos are `smoke-study.jpg`, `tea-ritual.jpg`, `room-light.jpg`, and `forest-light.jpg`. Unsplash source photo IDs and discovery links are recorded in `guidelines/photo-sources.md`.
+- Keep sensor status explicit in text. Sensor values describe the installation response, not attention, health, or meditation achievement.
 
-## 기능
+## 04. Interaction Rules
 
-| 기능 | 컴포넌트 | 데이터 |
-| --- | --- | --- |
-| 센서값에 따라 밝아지는 불상 (검은 바탕 정가운데) | SensorBuddha | 최신 `sensor_readings.value` |
-| 센서값 플롯 | SensorChart | 최근 60개 + realtime INSERT |
-| LED 전원 on/off | PowerToggle | `device_state.led_on` 업데이트 |
-| 센서 연결, 끊기 | ConnectionControl | realtime 채널 구독, 해제 |
-| 반응형 | AppShell | 768px 기준. 웹은 불상 아래 컨트롤과 차트 2열 |
-| 제품 정보 | ProductHeader | `PRODUCT` |
+- Incense and session records persist locally when no separate product database exists. Do not alter the existing sensor schema.
+- Mood recommendations match `mood_tags`; when there is no match, keep the full collection available.
+- Select Incense supports arrows, keyboard navigation, pointer drag, and touch swipe without a route reload.
+- The existing sensor data continues during Focus Mode. Only surrounding UI fades; the Buddha and halo remain visible. Reveal UI on pointer/touch or Escape, then fade after inactivity.
+- Extinguishing requires a sustained low sensor signal. A missing/stale connection is not an extinguishing event. Keep thresholds and durations explicit and adjustable.
+- Manual sessions without a live sensor are marked as test sessions and never claim automatic extinguishing detection.
+- Only use licensed audio. If no approved bell file is bundled, report that sound is unavailable and complete the session without pretending to play it.
+- Session completion stores incense, mood, timestamps, duration, end reason, focus usage, test status, and optional reflection.
 
-"센서 연결"은 Supabase realtime 채널을 구독하는 동작이다. 블루투스나 시리얼은 쓰지 않으므로 iOS 포함 모든 스마트폰에서 동작한다.
+## 05. Runtime and Data
 
-## 응용 범위
+Use hash navigation for GitHub Pages compatibility. Use LocalStorage for user incense and meditation history; limit uploaded image size and handle quota errors. Existing Supabase sensor access remains unchanged and client configuration may contain only public anon credentials. Never publish or push without explicit user approval.
 
-- 바꿔도 됨: 제품 슬롯, 불상 이미지(정사각, 투명 배경), 센서 범위와 단위, 차트 포인트 수, 섹션 추가.
-- 바꾸면 안 됨: 위 시각 규칙과 동작 규칙, 상태 구조, Supabase 테이블 이름과 컬럼.
+## 06. Verification
+
+Run the production build after edits. Check desktop and mobile layouts, all navigation, incense registration and persistence, mood filtering, selector input methods, meditation session status, history and reflection persistence, and `/designproto1/` asset paths. Hardware extinguishing thresholds require physical validation; clearly label that verification status.
