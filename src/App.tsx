@@ -630,7 +630,7 @@ function HomePage({
   return (
     <main className="home-page">
       <section className="home-hero">
-        <img src={imageAsset("incense.jpeg")} alt="검은 공간에서 향 연기가 피어오르는 장면" />
+        <img src={imageAsset("hero-image.png")} alt="검은 공간에서 피어오르는 금빛 향 연기" />
         <div className="hero-shade" />
         <div className="hero-copy">
           <p className="eyebrow">IN-SENSE / 001</p>
@@ -644,16 +644,24 @@ function HomePage({
         <div className="ritual-actions">
           <button onClick={() => navigate("select-incense")}><span>01</span><strong>인센스 선택</strong><i>↗</i></button>
           <button onClick={() => navigate("mood")}><span>02</span><strong>무드 인덱스</strong><i>↗</i></button>
-          <button onClick={() => navigate("add-incense")}><span>03</span><strong>향 기록</strong><i>↗</i></button>
+          <button onClick={() => navigate("add-incense")}><span>03</span><strong>향 추가</strong><i>↗</i></button>
           <button onClick={() => navigate("history")}><span>04</span><strong>세션 아카이브</strong><i>↗</i></button>
         </div>
         <p className="ritual-note">SCENT / ATTENTION / TIME<br />머무른 감각을 기록하는 디지털 의식</p>
       </section>
       <section className="home-recent" aria-label="최근 기록">
-        <div><p className="eyebrow">YOUR PRACTICE</p><h2>{latest ? "다시 이어지는 고요" : "고요는 작은 의식에서 시작됩니다"}</h2>
-          <p>{latest ? `${latestIncense?.name ?? latest.incense_name} · ${new Date(latest.ended_at).toLocaleDateString("ko-KR")} · ${Math.round(latest.duration / 60)}분` : "첫 번째 향을 고르고, 지금의 감각을 천천히 따라가 보세요."}</p>
+        <div>
+          <p className="eyebrow">YOUR PRACTICE</p>
+          {latest && <h2>다시 이어지는 고요</h2>}
+          {latest && (
+            <p>
+              {(latestIncense?.name ?? latest.incense_name)} · {new Date(latest.ended_at).toLocaleDateString("ko-KR")} · {Math.round(latest.duration / 60)}분
+            </p>
+          )}
         </div>
-        <button className="text-link" onClick={() => navigate(latest ? "history" : "select-incense")}>{latest ? "기록 보기" : "여정 시작하기"} <span>↗</span></button>
+        <button className="text-link" onClick={() => navigate(latest ? "history" : "select-incense")}>
+          {latest ? "기록 보기" : "여정 시작하기"} <span>↗</span>
+        </button>
       </section>
       <footer className="site-footer"><span>in-sense</span><span>향과 함께 머무는 시간</span><button onClick={() => navigate("history")}>명상 기록 <span>↗</span></button></footer>
     </main>
