@@ -1,93 +1,16 @@
 export type MoodId = "calm" | "focus" | "comfort" | "refresh" | "contemplate" | "rest"
-
-export interface Mood {
-  id: MoodId
-  name: string
-  korean: string
-  notes: string
-  image: string
-  color: string
-}
-
-const localImage = (name: string) => `${import.meta.env.BASE_URL}images/${name}`
-
-export interface Incense {
-  id: string
-  name: string
-  brand: string
-  scent_type: string
-  description: string
-  mood_tags: MoodId[]
-  image_url: string
-  theme_color: string
-  estimated_burn_duration?: number
-  created_at: string
-}
-
-export interface MeditationSession {
-  id: string
-  incense_id: string
-  incense_name: string
-  selected_mood: MoodId | null
-  started_at: string
-  ended_at: string
-  duration: number
-  focus_mode_used: boolean
-  end_reason: "extinguished" | "manual" | "sensor-unavailable"
-  reflection: string
-  session_status: "completed"
-  is_test_session: boolean
-}
-
-export const MOODS: Mood[] = [
-  { id: "calm", name: "Calm", korean: "평온", notes: "샌들우드, 라벤더", image: localImage("incense.jpeg"), color: "#8e8b61" },
-  { id: "focus", name: "Focus", korean: "집중", notes: "시더우드, 로즈마리", image: localImage("ritual.jpeg"), color: "#4d3920" },
-  { id: "comfort", name: "Comfort", korean: "위안", notes: "바닐라, 벤조인", image: localImage("space.jpeg"), color: "#c8b79c" },
-  { id: "refresh", name: "Refresh", korean: "기분 전환", notes: "유칼립투스, 레몬그라스", image: localImage("nature.jpeg"), color: "#8e8b61" },
-  { id: "contemplate", name: "Contemplate", korean: "성찰", notes: "침향, 프랑킨센스", image: localImage("space.jpeg"), color: "#4d3920" },
-  { id: "rest", name: "Rest", korean: "휴식", notes: "라벤더, 캐모마일", image: localImage("nature.jpeg"), color: "#c4a66c" },
-]
-
-export const STARTER_INCENSE: Incense[] = [
-  { id: "sandalwood-evening", name: "Evening Sandalwood", brand: "Quiet Form", scent_type: "우디 · 샌들우드", description: "마른 나무와 따뜻한 흙의 결이 천천히 가라앉습니다.", mood_tags: ["calm", "comfort", "contemplate"], image_url: localImage("incense.jpeg"), theme_color: "#4d3920", estimated_burn_duration: 35, created_at: "2026-01-01T00:00:00.000Z" },
-  { id: "cedar-morning", name: "Cedar Morning", brand: "Quiet Form", scent_type: "우디 · 시더", description: "숲의 맑은 공기와 깨끗한 목재 향을 담았습니다.", mood_tags: ["focus", "refresh"], image_url: localImage("nature.jpeg"), theme_color: "#8e8b61", estimated_burn_duration: 30, created_at: "2026-01-01T00:00:00.000Z" },
-  { id: "resin-afterglow", name: "Resin Afterglow", brand: "Quiet Form", scent_type: "레진 · 프랑킨센스", description: "수지의 깊고 부드러운 잔향이 고요한 시간을 엽니다.", mood_tags: ["contemplate", "rest"], image_url: localImage("ritual.jpeg"), theme_color: "#c4a66c", estimated_burn_duration: 40, created_at: "2026-01-01T00:00:00.000Z" },
-]
-
-const INCENSE_KEY = "in-sense.incense.v1"
-const SESSIONS_KEY = "in-sense.sessions.v1"
-
-function readList<T>(key: string, fallback: T[]): T[] {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(key) ?? "null")
-    return Array.isArray(value) ? value as T[] : fallback
-  } catch {
-    return fallback
-  }
-}
-
-export function loadIncense(): Incense[] {
-  const saved = readList(INCENSE_KEY, STARTER_INCENSE)
-  return STARTER_INCENSE.map((starter) => {
-    const stored = saved.find((item) => item.id === starter.id)
-    if (!stored) return starter
-    const usesLegacyImage = ["ritual-hero.jpg", "ritual-hands.jpg", "forest.jpg", "wood.jpg", "sunset.jpg", "meadow.jpg", "smoke-study.jpg", "tea-ritual.jpg", "room-light.jpg", "forest-light.jpg"].some((name) => stored.image_url.includes(name))
-    return usesLegacyImage ? { ...stored, image_url: starter.image_url } : stored
-  }).concat(saved.filter((item) => !STARTER_INCENSE.some((starter) => starter.id === item.id)))
-}
-
-export function saveIncense(items: Incense[]): void {
-  localStorage.setItem(INCENSE_KEY, JSON.stringify(items))
-}
-
-export function loadSessions(): MeditationSession[] {
-  return readList(SESSIONS_KEY, [])
-}
-
-export function saveSessions(items: MeditationSession[]): void {
-  localStorage.setItem(SESSIONS_KEY, JSON.stringify(items))
-}
-
-export function moodLabel(id: MoodId | null): string {
-  return MOODS.find((mood) => mood.id === id)?.korean ?? "선택하지 않음"
-}
+export const MOODS: {id:MoodId;korean:string}[] = [{id:"calm",korean:"평온"},{id:"focus",korean:"집중"},{id:"comfort",korean:"위안"},{id:"refresh",korean:"기분 전환"},{id:"contemplate",korean:"성찰"},{id:"rest",korean:"휴식"}]
+export const METHODS = [["Samatha","사마타 (집중)"],["Vipassana","위빠사나 (관찰)"],["Anapanasati","아나빠나사띠 (호흡)"],["Metta","메타 (자애)"],["Zazen","좌선"],["Body Scan","신체 감각 관찰"]] as const
+export const asset = (name:string) => `${import.meta.env.BASE_URL}images/${name}`
+export interface Incense {id:string;name:string;korean?:string;brand:string;scent_type:string;description:string;mood_tags:MoodId[];image_url:string;fallback_image?:string;theme_color:string;estimated_burn_duration?:number;created_at:string}
+export interface MeditationSession {id:string;incense_id:string;incense_name:string;practice?:string;selected_mood:MoodId|null;started_at:string;ended_at:string;duration:number;focus_mode_used:boolean;end_reason:"extinguished"|"manual"|"sensor-unavailable";reflection:string;session_status:"completed";is_test_session:boolean}
+function starter(id:string,name:string,korean:string,file:string,fallback:string,tags:MoodId[],scent:string):Incense {return {id,name,korean,brand:"",scent_type:scent,description:"",mood_tags:tags,image_url:asset(`figma/${file}.png`),fallback_image:asset(fallback),theme_color:"#2f3627",created_at:"2026-01-01T00:00:00.000Z"}}
+export const STARTER_INCENSE=[starter("sandalwood-evening","Sandalwood","백단향","sandalwood","forest.jpg",["calm","contemplate","comfort"],"우디"),starter("cedar-morning","Cedarwood","시더우드","cedarwood","forest-light.jpg",["focus","contemplate","refresh"],"우디"),starter("lavender","Lavender","라벤더","lavender","meadow.jpg",["calm","rest"],"플로럴"),starter("dragon-blood","Dragon’s Blood","드래곤 블러드","dragons-blood","wood.jpg",["focus","contemplate"],"레진")]
+const INCENSE_KEY="in-sense.incense.v1",SESSIONS_KEY="in-sense.sessions.v1"
+function readList<T>(key:string,fallback:T[]):T[]{try{const v=JSON.parse(localStorage.getItem(key)??"null");return Array.isArray(v)?v:fallback}catch{return fallback}}
+export function loadIncense():Incense[]{const saved=readList<Incense>(INCENSE_KEY,[]);return [...STARTER_INCENSE,...saved.filter(i=>i.id!=="resin-afterglow"&&!STARTER_INCENSE.some(s=>s.id===i.id))]}
+export function saveIncense(items:Incense[]){localStorage.setItem(INCENSE_KEY,JSON.stringify(items))}
+export function loadSessions(){return readList<MeditationSession>(SESSIONS_KEY,[])}
+export function saveSessions(items:MeditationSession[]){localStorage.setItem(SESSIONS_KEY,JSON.stringify(items))}
+export function moodLabel(id:MoodId|null){return MOODS.find(m=>m.id===id)?.korean??""}
+export function clock(seconds:number){return `${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`}

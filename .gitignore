@@ -19,3 +19,13 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+.venv/
+.env
+.env.local
+__pycache__/
+
+.DS_Store
+.venv/
+.env*
+__pycache__/
