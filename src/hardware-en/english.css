@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap');
+:root{--body:Inter,sans-serif;--latin:Inter,sans-serif;--mono:Inter,sans-serif}
+.hw-main{background:#080808;color:#fff}
+.hw-home-hero .hw-down{font-size:32px}
+.hw-keywords{background:#fff;color:#080808;min-height:260px;padding:36px var(--gutter);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;text-align:center;scroll-margin-top:72px}
+.hw-keywords>div{display:flex;flex-direction:column;gap:12px;align-items:center}
+.hw-keywords h2{font:400 clamp(38px,4.444vw,64px)/1.2 var(--display);letter-spacing:0}
+.hw-keywords p{font:400 16px/22px var(--body);max-width:100%}
+.hw-product-en{display:flow-root}
+.hw-product-en .hw-overview,.hw-product-en .hw-specifications{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hw-product-en .hw-specifications .hw-drawing{grid-column:auto;grid-row:auto}
+.hw-product-en .hw-specifications{padding-bottom:44px}
+.hw-product-en .hw-spec-text dl>div{grid-template-columns:84px minmax(0,1fr);gap:5px}
+.hw-product-en .hw-spec-text dd{overflow-wrap:normal;word-break:normal}
+.hw-footer{color:#fff}
+@media(min-width:768px){
+ .hw-product-en .hw-details{padding-top:45px}
+ .hw-product-en .hw-details-grid{margin-top:60px}
+ .hw-product-en .hw-usage{min-height:1296px}
+ .hw-product-en .hw-spec-text h2{line-height:98px;margin-bottom:2px}
+}
+@media(max-width:767px){
+ .hw-keywords{min-height:330px;padding:30px 24px;grid-template-columns:1fr;align-content:center;gap:20px}
+ .hw-keywords>div{gap:5px}.hw-keywords h2{font-size:30px}.hw-keywords p{font-size:14px;line-height:19px}
+ .hw-product-en .hw-overview{padding-top:34px;gap:28px}
+ .hw-product-en .hw-details h2,.hw-product-en .hw-usage h2{font-size:clamp(36px,11.0256vw,43px)}
+ .hw-product-en .hw-specifications{min-height:0;padding-bottom:44px}
+ .hw-product-en .hw-spec-text h2{font-size:clamp(36px,11.282vw,44px);margin-bottom:18px}
+ .hw-product-en .hw-spec-text dl>div{grid-template-columns:100px minmax(0,1fr)}
+ .hw-product-en .hw-spec-text dd{overflow-wrap:anywhere}
+}
