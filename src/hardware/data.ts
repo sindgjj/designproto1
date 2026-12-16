@@ -21,5 +21,6 @@ export const BASE = import.meta.env.BASE_URL
 export const MEDITATION_URL = 'https://sindgjj.github.io/designproto1/'
 export const media = (name: string) => `${BASE}hardware/images/${name}`
 export const OPERATION_VIDEO = `${BASE}hardware/videos/operation.mp4`
-export function routeFromHash(hash: string): ProductKey | 'home' { return hash === '#product' || hash === '#concept' ? 'product' : hash === '#prototype' ? 'prototype' : 'home' }
+export type HardwareRoute = ProductKey | 'home' | 'design-systems'
+export function routeFromHash(hash: string): HardwareRoute { return hash === '#product' || hash === '#concept' ? 'product' : hash === '#prototype' ? 'prototype' : hash === '#design-systems' ? 'design-systems' : 'home' }
 export function swipeDestination(ratio: number): ProductKey | null { return ratio >= .75 ? 'product' : ratio <= .25 ? 'prototype' : null }

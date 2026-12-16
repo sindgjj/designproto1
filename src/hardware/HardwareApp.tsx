@@ -1,31 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from 'react'
 import { PRODUCTS, MEDITATION_URL, OPERATION_VIDEO, media, routeFromHash, swipeDestination } from './data'
-import type { Photo, ProductKey } from './data'
+import type { Photo, ProductKey, HardwareRoute } from './data'
+import DesignSystems, { ServiceKeywords } from './DesignSystems'
+const referenceMode = new URLSearchParams(window.location.search).get('reference')
+if(referenceMode === 'desktop' || referenceMode === 'mobile') document.documentElement.dataset.hwReference = referenceMode
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 function scrollToTop() { window.scrollTo({ top: 0, behavior: reducedMotion() ? 'instant' : 'smooth' }) }
 function scrollToSelection() { document.getElementById('selection')?.scrollIntoView({behavior: reducedMotion() ? 'instant' : 'smooth', block:'start'}) }
-function go(route: ProductKey | 'home' | 'selection') { const hash = route === 'home' ? '' : `#${route}`; if (window.location.hash === hash) { if (route === 'selection') scrollToSelection(); else scrollToTop(); } else if (route === 'home') { window.location.hash = ''; } else window.location.hash = hash; }
+function go(route: HardwareRoute | 'selection') { const hash = route === 'home' ? '' : `#${route}`; if (window.location.hash === hash) { if (route === 'selection') scrollToSelection(); else scrollToTop(); } else if (route === 'home') { window.location.hash = ''; } else window.location.hash = hash; }
 
-function Navigation() {
+function Navigation({designSystems=false}:{designSystems?:boolean}) {
   const dialog = useRef<HTMLDialogElement>(null)
   return <>
     <header className="hw-nav"><div className="hw-nav-inner">
-      <a className="hw-wordmark" href="#" onClick={e=>{e.preventDefault();go('home')}}>in-sense</a>
-      <div className="hw-nav-actions"><a href={MEDITATION_URL}>Meditation ↗</a><button className="hw-qr-button" aria-label="모바일 QR 열기" onClick={()=>dialog.current?.showModal()}><span className="hw-qr-icon"><img src={media('qr-icon-outer.svg')} alt=""/><img src={media('qr-icon-inner.svg')} alt=""/></span></button></div>
+      <a className={designSystems?"hw-ds-return":"hw-wordmark"} href="#" onClick={e=>{e.preventDefault();go('home')}}>{designSystems?"← in-sense":"in-sense"}</a>
+      {designSystems?<span className="hw-ds-nav-label">Design Systems</span>:<div className="hw-nav-actions"><a href={MEDITATION_URL}>Meditation ↗</a><button className="hw-qr-button" aria-label="모바일 QR 열기" onClick={()=>dialog.current?.showModal()}><span className="hw-qr-icon"><img src={media('qr-icon-outer.svg')} alt=""/><img src={media('qr-icon-inner.svg')} alt=""/></span></button></div>}
     </div></header>
     <dialog ref={dialog} className="hw-qr-dialog" onClick={e=>{if(e.target===e.currentTarget) e.currentTarget.close()}} aria-labelledby="qr-title">
       <div className="hw-qr-content"><h2 id="qr-title">모바일로 열기</h2><button className="hw-qr-close" aria-label="닫기" onClick={()=>dialog.current?.close()}><img src={media('qr-close.svg')} alt=""/></button><a href={MEDITATION_URL}><img className="hw-qr-image" src={media('meditation-qr.svg')} alt="명상 웹사이트 QR 코드"/></a><a className="hw-qr-url" href={MEDITATION_URL}>sindgjj.github.io/designproto1/</a></div>
     </dialog>
   </>
 }
-function Footer(){return <footer className="hw-footer"><span className="hw-wordmark">in-sense</span><button onClick={scrollToTop}>맨 위로 ↑</button></footer>}
+function Footer({home=false}:{home?:boolean}){return <footer className={`hw-footer${home?" hw-footer-home":""}`}><span className="hw-wordmark">in-sense</span>{home&&<a className="hw-ds-link" href="#design-systems" onClick={e=>{e.preventDefault();go("design-systems")}}>Design Systems →</a>}<button onClick={scrollToTop}>맨 위로 ↑</button></footer>}
 
 function OperationHero({active}:{active:boolean}) {
   const video=useRef<HTMLVideoElement>(null), attempted=useRef(false), [playing,setPlaying]=useState(false), [failed,setFailed]=useState(false)
   useEffect(()=>{
-    if(!active || attempted.current || failed || reducedMotion()) return
+    if(referenceMode || !active || attempted.current || failed || reducedMotion()) return
     const timer=window.setTimeout(()=>{
       if(!video.current) return
       attempted.current=true
@@ -34,7 +37,7 @@ function OperationHero({active}:{active:boolean}) {
     return ()=>window.clearTimeout(timer)
   },[active,failed])
   return <section className={`hw-hero hw-home-hero${playing&&!failed?' hw-motion-started':''}`}>
-    <div className="hw-hero-media"><img className="hw-hero-poster" src={media('concept-hero.png')} alt="in-sense 콘셉트 제품" fetchPriority="high"/>{!failed&&<video ref={video} className="hw-hero-video" src={OPERATION_VIDEO} poster={media('concept-hero.png')} muted playsInline preload="auto" onPlaying={()=>setPlaying(true)} onError={()=>{setFailed(true);setPlaying(false)}} aria-hidden="true"/>}</div>
+    <div className="hw-hero-media"><img className="hw-hero-poster" src={media('concept-hero.png')} alt="in-sense 콘셉트 제품" fetchPriority="high"/>{!referenceMode&&!failed&&<video ref={video} className="hw-hero-video" src={OPERATION_VIDEO} poster={media('concept-hero.png')} muted playsInline preload="auto" onPlaying={()=>setPlaying(true)} onError={()=>{setFailed(true);setPlaying(false)}} aria-hidden="true"/>}</div>
     <div className="hw-hero-copy"><h1>in-sense</h1><p>Incense lighting</p></div><button className="hw-down" aria-label="제품 선택으로 이동" onClick={scrollToSelection}>↓</button>
   </section>
 }
@@ -67,6 +70,6 @@ function ProductPage({kind}:{kind:ProductKey}){const p=PRODUCTS[kind];return <ar
 export default function HardwareApp(){
   const [hash,setHash]=useState(window.location.hash);const route=routeFromHash(hash)
   useEffect(()=>{const handler=()=>setHash(window.location.hash);window.addEventListener('hashchange',handler);return()=>window.removeEventListener('hashchange',handler)},[])
-  useEffect(()=>{document.title=route==='home'?'in-sense — Incense lighting':`in-sense — ${PRODUCTS[route].title}`;const frame=requestAnimationFrame(()=>{if(hash==='#selection') document.getElementById('selection')?.scrollIntoView({behavior:'instant',block:'start'});else window.scrollTo({top:0,behavior:'instant'})});return()=>cancelAnimationFrame(frame)},[hash,route])
-  return <><Navigation/><main className="hw-main"><div hidden={route!=='home'} className="hw-home"><OperationHero active={route==='home'}/><SplitNavigation/><Footer/></div>{route!=='home'&&<ProductPage key={route} kind={route}/>}</main></>
+  useEffect(()=>{document.title=route==='home'?'in-sense — Incense lighting':route==='design-systems'?'in-sense — Design Systems':`in-sense — ${PRODUCTS[route].title}`;const frame=requestAnimationFrame(()=>{if(hash==='#selection') document.getElementById('selection')?.scrollIntoView({behavior:'instant',block:'start'});else window.scrollTo({top:0,behavior:'instant'})});return()=>cancelAnimationFrame(frame)},[hash,route])
+  return <><Navigation designSystems={route==='design-systems'}/><main className="hw-main"><div hidden={route!=='home'} className="hw-home"><OperationHero active={route==='home'}/><ServiceKeywords/><SplitNavigation/><Footer home/></div>{route==='design-systems'?<DesignSystems/>:route!=='home'&&<ProductPage key={route} kind={route}/>}</main></>
 }
